@@ -553,7 +553,8 @@ async function openDaily() {
   digits = pad4(n);
   openPuzzle(t, 'daily');
 }
-$('daily-btn').addEventListener('click', () => { sfx.tap(); if (tutNow()) openAuto(); else openDaily(); });
+// はじめの 2 問は起動したときに自動で出すので、ホームから押した今日の 1 問はそのまま開く
+$('daily-btn').addEventListener('click', () => { sfx.tap(); openDaily(); });
 $('guard-btn').addEventListener('click', async () => {
   if (!guardable()) return;
   if (coins.n >= GUARD_COST) { if (!coinSpend(GUARD_COST)) return; }
