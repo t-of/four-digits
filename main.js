@@ -899,7 +899,9 @@ function finish(k) {
   const next = $('r-next');
   if (mode === 'auto') {
     const dl = A.solved(got);
-    next.textContent = L('次の 1 問', 'Next puzzle');
+    // はじめの 2 問が済んだら、ホーム（コインとガチャの説明）へ
+    next.dataset.home = tutDone === 2 ? '1' : '';
+    next.textContent = tutDone === 2 ? L('ホームへ', 'Go home') : L('次の 1 問', 'Next puzzle');
     if (dl) sub = [sub, `Lv ${auto.S} ${dl > 0 ? '↑' : '↓'}`].filter(Boolean).join(' ・ ');
     rs.textContent = sub;
   } else if (mode === 'daily') {
@@ -1103,6 +1105,7 @@ $('n-ok').addEventListener('click', () => { const n = getN(); closeN(); press(n 
 function leavePuzzle() {
   if (solved) leaveResult();
   resetPad();
+  $('r-next').dataset.home = '';
   if (mode === 'free') openBoard(digits, boardFrom); else showHome();
 }
 $('puzzle-back').addEventListener('click', () => { sfx.tap(); leavePuzzle(); });
@@ -1155,7 +1158,7 @@ function showAnswer(e, sub) {
   for (const id of ['r-daily', 'r-remind', 'r-coin', 'r-share', 'r-retry']) $(id).hidden = true;
   $('r-retry').parentElement.hidden = true;
   $('r-ms').innerHTML = '';
-  $('r-next').textContent = L('次の 1 問', 'Next puzzle');
+  $('r-next').textContent = L('次の 1 問', 'Next puzzle'); $('r-next').dataset.home = '';
   const wait = reduceMotion ? 0 : 120 * Math.max(0, toks.filter((_, i) => !numeric(i)).length) + 250;
   later(() => { $('keys').hidden = true; $('result').hidden = false; }, wait);
 }
@@ -1175,6 +1178,7 @@ $('giveup-keep').addEventListener('click', async () => {
 $('r-next').addEventListener('click', () => {
   sfx.tap();
   leaveResult();
+  if ($('r-next').dataset.home) { $('r-next').dataset.home = ''; resetPad(); return showHome(); }
   if (mode === 'auto' || mode === 'daily') return openAuto();
   const nt = Number($('r-next').dataset.t);
   resetPad();
