@@ -910,6 +910,8 @@ code {
   -webkit-user-select: text;
 }
 .sheet.open .sheet__panel { transform: none; }
+/* 閉じるボタン。中身が長くて外側が見えないときもここで閉じられるよう、上に貼りつける */
+.sheet__close { position: sticky; top: 0; z-index: 1; align-self: flex-end; flex: none; margin: 0 -12px -44px 0; background: var(--s1); }
 .sheet__grip { width: 40px; height: 4px; border-radius: 2px; background: var(--line2); align-self: center; margin-bottom: 6px; }
 .sheet h2 { margin: 0; font-size: var(--fs-3); letter-spacing: 0.04em; }
 .sheet h3 { margin: 8px 0 0; font-size: var(--fs-2); color: var(--tx2); letter-spacing: 0.06em; }

@@ -125,7 +125,7 @@
           <button class="pill" data-wak="share" data-i18n="share">共有</button>
           <span class="pill lang" id="lang-seg" role="group" aria-label="言語 / Language"><button type="button" data-v="ja" lang="ja">日本語</button><span aria-hidden="true">/</span><button type="button" data-v="en" lang="en">English</button></span>
         </div>
-        <div><a href="/">T.OF...</a> ・ <a href="https://t-of.github.io/contact/"><span data-i18n="contact">問い合わせ</span></a> ・ <span class="ver">v72</span></div>
+        <div><a href="/">T.OF...</a> ・ <a href="https://t-of.github.io/contact/"><span data-i18n="contact">問い合わせ</span></a> ・ <span class="ver">v73</span></div>
       </footer>
     </section>
 
@@ -298,6 +298,7 @@
     <!-- ========== シート（遊び方） ========== -->
     <div class="sheet" id="help" hidden role="dialog" aria-modal="true" aria-labelledby="help-title">
       <div class="sheet__panel">
+        <button class="icon-btn sheet__close" type="button" data-close data-i18n-aria="closeSheet" aria-label="とじる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <div class="sheet__grip" data-close></div>
         <h2 id="help-title" data-i18n="howTitle">遊び方</h2>
         <ol class="steps">
@@ -340,6 +341,7 @@
     <!-- ========== シート（ショップ） ========== -->
     <div class="sheet" id="shop" hidden role="dialog" aria-modal="true" data-i18n-aria="shop" aria-label="ショップ">
       <div class="sheet__panel">
+        <button class="icon-btn sheet__close" type="button" data-close data-i18n-aria="closeSheet" aria-label="とじる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <div class="sheet__grip" data-close></div>
         <div class="shop__bal"><svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="10.5" rx="8.5" ry="5.5"/><path d="M3.5 10.5v3c0 3 3.8 5.5 8.5 5.5s8.5-2.5 8.5-5.5v-3"/></svg><span id="shop-n">0</span></div>
         <div class="shop__grid" id="shop-fonts"></div>
@@ -351,6 +353,7 @@
     <!-- ========== シート（確率） ========== -->
     <div class="sheet" id="odds" hidden role="dialog" aria-modal="true" data-i18n-aria="odds" aria-label="確率">
       <div class="sheet__panel">
+        <button class="icon-btn sheet__close" type="button" data-close data-i18n-aria="closeSheet" aria-label="とじる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <div class="sheet__grip" data-close></div>
         <h2 data-i18n="oddsTitle">デザインごとの確率</h2>
         <div class="odds" id="odds-body"></div>
@@ -360,6 +363,7 @@
     <!-- ========== シート（広告なし。iOS だけ） ========== -->
     <div class="sheet" id="noads" hidden role="dialog" aria-modal="true" data-i18n-aria="noadsAria" aria-label="広告をなくす">
       <div class="sheet__panel noads">
+        <button class="icon-btn sheet__close" type="button" data-close data-i18n-aria="closeSheet" aria-label="とじる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <div class="sheet__grip" data-close></div>
         <svg class="noads__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 17l3.7-9 3.7 9M3.9 13.8h4.6M13 8v9h2a4.5 4.5 0 000-9z"/><path d="M4 4l16 16"/></svg>
         <div class="noads__price" id="noads-price" data-i18n="noadsPrice">¥500・1 回の買い切り</div>

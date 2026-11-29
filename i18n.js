@@ -48,6 +48,7 @@ const I18n = (() => {
     share: 'Share',
     contact: 'Contact',
     back: 'Back',
+    closeSheet: 'Close',
     help: 'How to play &amp; symbols',
     expr: 'Expression',
     minus: 'Minus',
