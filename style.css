@@ -536,6 +536,12 @@ code {
 .t-op { color: var(--ink); padding: 0 0.1em; font-weight: 400; top: -0.08em; }   /* 記号を数字の高さの中央（数式の軸）へ */
 .t-par { color: var(--tx2); font-weight: 400; padding: 0 0.02em; }
 .t-fn { color: var(--ink); padding: 0 0.03em; font-weight: 400; }
+/* √ の中身の上の線（main.js の renderExpr が .rad で包み、--h に中の √ の段数を入れる）。
+   数値は Jost の字形から: √ は高さ 0.70em・右端 0.502em（送り 0.6em）、括弧の上は 0.78em。
+   線は基線から 0.86em（＋段ごとに 0.12em）に引き、√ もそこまで縦に伸ばす。.t の箱の上から基線までは 0.977em（line-height 1.3） */
+.rad { --top: calc(0.86em + var(--h, 0) * 0.12em); display: inline-block; position: relative; }
+.rad::before { content: ''; position: absolute; left: -0.13em; right: 0; top: calc(0.977em - var(--top)); height: 0.065em; background: var(--ink); border-radius: 0.03em; pointer-events: none; }
+.t-sqrt { transform: scaleY(calc((0.86 + var(--h, 0) * 0.12) / 0.70)); transform-origin: 50% 0.977em; }
 .t.pop { animation: pop 0.22s var(--ease); }
 @keyframes pop { from { transform: scale(0.4) translateY(0.2em); opacity: 0; } }
 /* パスのあと: 数字の板はそのまま、記号が左から 0.12 秒ずつ現れる */

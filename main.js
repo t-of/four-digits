@@ -789,13 +789,41 @@ function tokHtml(t) {
   return t;
 }
 
+// √ の中身（すぐ後の数のかたまりか、括弧ひと組）の範囲。中身が無ければ null
+function radicandEnd(i) {
+  const s = i + 1;
+  if (numeric(s)) { let e = s; while (numeric(e + 1)) e++; return e; }
+  if (toks[s] === '(') {
+    let depth = 0;
+    for (let e = s; e < toks.length; e++) {
+      if (toks[e] === '(') depth++;
+      else if (toks[e] === ')' && --depth === 0) return e;
+    }
+    return toks.length - 1;   // 閉じていなければ最後まで
+  }
+  return null;
+}
 function renderExpr() {
   const el = $('expr');
+  // √ の中身の上に線を引く。中身を <span class="rad"> で包む（入れ子の √ はそのまま入れ子になる）
+  // h = 中に入っている √ の段数。外側ほど線を高くし、√ も縦に伸ばす（右から決めると中が先に決まる）
+  const opens = toks.map(() => []), closes = new Array(toks.length).fill(0), hOf = new Array(toks.length).fill(0);
+  for (let i = toks.length - 1; i >= 0; i--) {
+    if (toks[i] !== '√') continue;
+    const e = radicandEnd(i);
+    if (e === null) continue;
+    for (let j = i + 1; j <= e; j++) if (toks[j] === '√' && radicandEnd(j) !== null) hOf[i] = Math.max(hOf[i], hOf[j] + 1);
+    opens[i + 1].push(hOf[i]); closes[e]++;
+  }
   let html = '<span class="expr__in">';
   for (let i = 0; i <= toks.length; i++) {
     if (i === cur && !solved) html += '<i class="caret" aria-hidden="true"></i>';
     if (i === toks.length) break;
-    html += `<span class="${clsOf(i)}${i === popAt ? ' pop' : ''}" data-i="${i}" style="--k:${i}">${tokHtml(toks[i])}</span>`;
+    // 外側（h が大きい）から開く
+    html += opens[i].sort((a, b) => b - a).map((h) => `<span class="rad" style="--h:${h}">`).join('');
+    const sq = toks[i] === '√' && radicandEnd(i) !== null;
+    html += `<span class="${clsOf(i)}${sq ? ' t-sqrt' : ''}${i === popAt ? ' pop' : ''}" data-i="${i}" style="--k:${i}${sq ? `;--h:${hOf[i]}` : ''}">${tokHtml(toks[i])}</span>`;
+    html += '</span>'.repeat(closes[i]);
   }
   el.innerHTML = html + '</span>';
   fitExpr();
