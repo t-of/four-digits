@@ -11,7 +11,7 @@ import * as E from './src/edit.js';
 import { TUTS, tutStep, tutOf } from './src/tut.js';
 import * as I from './src/intro.js';
 import { SIZE as TABLE_SIZE, mOf, tierOf, lvOfByte, parDots } from './src/puzzle.js';
-import { fetchAnswer, parseShown, shownAdd, star3Pays, toksOf } from './src/answers.js';
+import { parseShown, star3Pays } from './src/answers.js';
 import { numberGold, splitDigits } from './src/zukan.js';
 import { NEED_SIZE, needOf, visibleKeys, learnedRow } from './src/levels.js';
 
@@ -1110,50 +1110,15 @@ function leavePuzzle() {
 }
 $('puzzle-back').addEventListener('click', () => { sfx.tap(); leavePuzzle(); });
 $('puzzle-help').addEventListener('click', () => openSheet('help'));
-// パス: ただのパス（2026-11-30 オーナー。レベルは画面に出さず、裏で 1 つ下げるだけ。コインや広告でレベルを守るボタンはやめた）
+// パス: ただのパス（2026-11-30 オーナー。レベルは画面に出さず、裏で 1 つ下げるだけ。コインや広告でレベルを守るボタンはやめた）。
 function passReset() { $('giveup').textContent = L('パス', 'Pass'); }
-async function passDone() {
-  const n = digits, t = target;
+// 答えは見せない（2026-11-30 オーナー）。同じ問題は、また出ることがある
+function passDone() {
   passReset();
   $('giveup').hidden = true;
-  const ans = fetchAnswer(Number(n), t);   // 圏外で読めなければ null（3 秒で打ち切り）
   sfx.del(); A.giveUp();
-  const e = await ans;
-  if (mode !== 'auto' || solved || digits !== n || target !== t) return;   // 待つあいだに離れた
-  if (!e) {
-    toast(L('パス', 'Pass'), 2400);
-    openAuto();
-    return;
-  }
-  shown = shownAdd(shown, `${n}:${t}`);
-  save('shown', { v: 1, list: shown });
-  showAnswer(e, '');
-}
-// パスのあと: 同じ画面で最短の式が左から現れる。星なしの結果パネルに「次の 1 問」だけ
-function showAnswer(e, sub) {
-  solved = true;
-  toks = toksOf(e); cur = toks.length; popAt = -1;
-  clearKeyHints();
-  const a = analyze(e, digits);
-  const val = $('value');
-  val.className = 'value';
-  val.innerHTML = `<span class="value__eq">=</span>${formatValue(a.value)}`;
-  $('expr').classList.toggle('reveal', !reduceMotion);
-  $('expr').setAttribute('aria-label', L(`最短の式 ${display(e)}`, `Shortest: ${display(e)}`));
-  renderExpr();
-  renderPar(a.symbols);
-  $('key-back').disabled = $('key-left').disabled = $('key-right').disabled = true;
-  $('mine').textContent = '';
-  $('nsel').hidden = true;
-  $('r-stars').hidden = true;
-  $('r-text').hidden = true;
-  $('r-sub').textContent = sub; $('r-sub').classList.remove('record');
-  for (const id of ['r-daily', 'r-remind', 'r-coin', 'r-share', 'r-retry']) $(id).hidden = true;
-  $('r-retry').parentElement.hidden = true;
-  $('r-ms').innerHTML = '';
-  $('r-next').textContent = L('次の 1 問', 'Next puzzle'); $('r-next').dataset.home = '';
-  const wait = reduceMotion ? 0 : 120 * Math.max(0, toks.filter((_, i) => !numeric(i)).length) + 250;
-  later(() => { $('keys').hidden = true; $('result').hidden = false; }, wait);
+  toast(L('パス', 'Pass'), 2400);
+  openAuto();
 }
 $('giveup').addEventListener('click', () => passDone());
 $('r-next').addEventListener('click', () => {
