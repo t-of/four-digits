@@ -18,6 +18,18 @@
       document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.setAttribute('content', c); m.removeAttribute('media'); });
     })();
   </script>
+  <script>/* Web 版の終了（2026-11-30）。App Store 版が出たので、アプリの外（ブラウザ）から開いたときは遊ばせず案内だけを出す（ABILITILE と同じ形）。
+     iOS アプリの中（Capacitor）と、開発の確かめ（localhost・file・テストの about:）は今までどおり。 */
+  (function(){var c=window.Capacitor,p=location.protocol,h=location.hostname;
+  if((c&&c.isNativePlatform&&c.isNativePlatform())||p==='capacitor:'||p==='file:'||p==='about:'||h==='localhost'||h==='127.0.0.1'||h==='[::1]'||h==='::1')return;
+  var ja=!/^en/i.test(navigator.language||'ja'),U='https://apps.apple.com/app/id6839930764';
+  var s=document.createElement('style');s.textContent='html[data-web-ended] body>*:not(#web-ended){display:none!important}#web-ended{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:#0d1017;color:#edf0f5;font:16px/1.7 system-ui,-apple-system,"Hiragino Sans",sans-serif}#web-ended img{width:96px;height:96px;border-radius:22px}#web-ended h1{margin:0;font-size:22px;letter-spacing:.04em}#web-ended p{margin:0;max-width:30em;color:#98a1b3}#web-ended a.b{display:inline-block;padding:12px 28px;border-radius:999px;background:#f4c25b;color:#0d1017;font-weight:700;text-decoration:none}';
+  document.head.appendChild(s);document.documentElement.setAttribute('data-web-ended','1');
+  document.addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.id='web-ended';
+  d.innerHTML='<img src="./icons/icon-192.png" alt=""><h1>SHORT MATH</h1>'+(ja
+  ?'<p>Web 版の配信は終了しました。<br>SHORT MATH は App Store の iPhone アプリで遊べます（無料）。</p><a class="b" href="'+U+'">App Store で見る</a><p style="font-size:13px">Web 版の記録は、アプリには引き継げません。</p>'
+  :'<p>The web version has ended.<br>SHORT MATH is now available as a free iPhone app on the App Store.</p><a class="b" href="'+U+'">View on the App Store</a><p style="font-size:13px">Progress on the web version cannot be carried over to the app.</p>');
+  document.body.appendChild(d);document.title='SHORT MATH';});})();</script>
   <meta name="description" content="4つの数字を並んだ順のまま使い、1〜100を作るテンパズル。記号が少ないほど星が増える。いちばん短い式を探す数字パズル。">
   <title>SHORT MATH — テンパズル：4つの数字で1〜100を最短の式で</title>
 
@@ -125,7 +137,7 @@
           <button class="pill" data-wak="share" data-i18n="share">共有</button>
           <span class="pill lang" id="lang-seg" role="group" aria-label="言語 / Language"><button type="button" data-v="ja" lang="ja">日本語</button><span aria-hidden="true">/</span><button type="button" data-v="en" lang="en">English</button></span>
         </div>
-        <div><a href="/">T.OF...</a> ・ <a href="https://t-of.github.io/contact/"><span data-i18n="contact">問い合わせ</span></a> ・ <span class="ver">v73</span></div>
+        <div><a href="/">T.OF...</a> ・ <a href="https://t-of.github.io/contact/"><span data-i18n="contact">問い合わせ</span></a> ・ <span class="ver">v74</span></div>
       </footer>
     </section>
 
