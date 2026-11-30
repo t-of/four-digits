@@ -624,7 +624,6 @@ code {
 .key--primary { background: linear-gradient(180deg, var(--gold-top), var(--gold)); color: var(--on-gold); border-color: transparent; font-size: var(--fs-2); font-weight: 600; }
 
 .passrow { display: flex; gap: 8px; align-self: center; }
-.pass--keep { color: var(--ink); }
 .pass {
   align-self: center;
   min-height: 44px;
@@ -634,8 +633,6 @@ code {
   border: 1px solid var(--line); border-radius: 12px; background: var(--s2);
   display: inline-flex; align-items: center; justify-content: center; gap: 4px;
 }
-.pass .coin { width: 16px; height: 16px; }
-.pass--keep, .passrow:has(.pass--keep:not([hidden])) .pass { border: 1px solid var(--line); border-radius: 12px; background: var(--s2); }
 
 /* ---- N 重階乗 ---- */
 .nsel {

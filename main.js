@@ -736,7 +736,7 @@ function openPuzzle(t, md = 'free') {
   show('puzzle');
   $('puzzle-target').textContent = t;
   $('puzzle-tag').innerHTML = md === 'daily' ? L('今日の 1 問', 'Daily puzzle')
-    : md === 'auto' ? `${L('おまかせ', 'Auto')} <em>Lv ${auto.S}</em>` : `${L('フリー', 'Free')} <em>${digits}</em>`;
+    : md === 'auto' ? L('おまかせ', 'Auto') : `${L('フリー', 'Free')} <em>${digits}</em>`;
   passReset();
   $('giveup').hidden = md !== 'auto' || !!tut || !!intro;
   $('expr').classList.remove('won', 'reveal');
@@ -902,7 +902,6 @@ function finish(k) {
     // はじめの 2 問が済んだら、ホーム（コインとガチャの説明）へ
     next.dataset.home = tutDone === 2 ? '1' : '';
     next.textContent = tutDone === 2 ? L('ホームへ', 'Go home') : L('次の 1 問', 'Next puzzle');
-    if (dl) sub = [sub, `Lv ${auto.S} ${dl > 0 ? '↑' : '↓'}`].filter(Boolean).join(' ・ ');
     rs.textContent = sub;
   } else if (mode === 'daily') {
     if (bestStars > (daily[dailyDate] || 0)) { daily[dailyDate] = bestStars; save('daily', daily); }
@@ -1111,31 +1110,24 @@ function leavePuzzle() {
 }
 $('puzzle-back').addEventListener('click', () => { sfx.tap(); leavePuzzle(); });
 $('puzzle-help').addEventListener('click', () => openSheet('help'));
-// パス: Lv が下がる（Lv2 以上）ときだけ、押すとボタンが 2 つに分かれる（`Lv 3 → 2` と コイン 5 の Lv 3）。3 秒触らなければ戻る
-const KEEP_COST = 5;
-let splitTimer = 0;
-function passReset() {
-  clearTimeout(splitTimer); splitTimer = 0;
-  $('giveup').textContent = L('パス', 'Pass');
-  $('giveup-keep').hidden = true;
-}
-async function passDone(keep) {
-  const was = auto.S, n = digits, t = target;
+// パス: ただのパス（2026-11-30 オーナー。レベルは画面に出さず、裏で 1 つ下げるだけ。コインや広告でレベルを守るボタンはやめた）
+function passReset() { $('giveup').textContent = L('パス', 'Pass'); }
+async function passDone() {
+  const n = digits, t = target;
   passReset();
   $('giveup').hidden = true;
   const ans = fetchAnswer(Number(n), t);   // 圏外で読めなければ null（3 秒で打ち切り）
-  if (keep) { auto.streak = 0; A.push(); A.save(); sfx.pay(); }
-  else { sfx.del(); A.giveUp(); }
+  sfx.del(); A.giveUp();
   const e = await ans;
   if (mode !== 'auto' || solved || digits !== n || target !== t) return;   // 待つあいだに離れた
   if (!e) {
-    toast(keep ? L(`Lv ${was} のまま`, `Staying at Lv ${was}`) : auto.S === was ? L('パス', 'Pass') : `${L('パス', 'Pass')} ・ Lv ${was} → ${auto.S}`, 2400);
+    toast(L('パス', 'Pass'), 2400);
     openAuto();
     return;
   }
   shown = shownAdd(shown, `${n}:${t}`);
   save('shown', { v: 1, list: shown });
-  showAnswer(e, was !== auto.S ? `Lv ${was} → ${auto.S}` : '');
+  showAnswer(e, '');
 }
 // パスのあと: 同じ画面で最短の式が左から現れる。星なしの結果パネルに「次の 1 問」だけ
 function showAnswer(e, sub) {
@@ -1163,19 +1155,7 @@ function showAnswer(e, sub) {
   const wait = reduceMotion ? 0 : 120 * Math.max(0, toks.filter((_, i) => !numeric(i)).length) + 250;
   later(() => { $('keys').hidden = true; $('result').hidden = false; }, wait);
 }
-$('giveup').addEventListener('click', () => {
-  if (!$('giveup-keep').hidden || auto.S < 2 || (coins.n < KEEP_COST && !Rewards.available())) { passDone(false); return; }
-  sfx.tap();
-  $('giveup').textContent = `Lv ${auto.S} → ${auto.S - 1}`;
-  $('giveup-keep').innerHTML = `${coins.n >= KEEP_COST ? `${COIN_SVG}${KEEP_COST}` : '▶'} Lv ${auto.S}`;
-  $('giveup-keep').hidden = false;
-  splitTimer = setTimeout(passReset, 3000);
-});
-$('giveup-keep').addEventListener('click', async () => {
-  if (coins.n >= KEEP_COST) { if (coinSpend(KEEP_COST)) passDone(true); else passReset(); return; }
-  clearTimeout(splitTimer);
-  if (await Rewards.watch() === 'earned') passDone(true); else passReset();
-});
+$('giveup').addEventListener('click', () => passDone());
 $('r-next').addEventListener('click', () => {
   sfx.tap();
   leaveResult();
