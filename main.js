@@ -937,14 +937,15 @@ function finish(k) {
   }, wait);
 }
 
-// キーの出し方（2-5）。おまかせは seen のキーだけ、場所は空けておく。紹介の 1 問は新しいキーが 0.3 秒でふっと現れて光る
+// キーの出し方（2-5）。2026-11-30 から全部出す（下の setKeys）。紹介の 1 問は新しい記号のキーを光らせる
 const keyName = (b) => b.dataset.ch || b.dataset.key;
 function clearKeyHints() {
   for (const b of $('keys').children) b.classList.remove('hint');
   $('n-ok').classList.remove('hint');
 }
 function setKeys() {
-  const vis = new Set(visibleKeys(mode, auto.seen, auto.all));
+  // キーはどのモードでも最初から全部出す（2026-11-30 オーナー。はじめの 2 問とおまかせも）。紹介の 1 問は光らせるだけ
+  const vis = new Set(visibleKeys(mode, auto.seen, 1));
   const fresh = intro ? new Set(visibleKeys('auto', [...auto.seen, intro.key], 0).filter((k) => !vis.has(k))) : new Set();
   for (const b of $('keys').children) {
     const k = keyName(b);
