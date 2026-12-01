@@ -80,7 +80,16 @@ export function createAuto({ load, save, starsOf, hasTable, infoOf = () => null,
     push(); saveAuto();
     return auto.S - before;
   }
+  // パス: S−1。紹介の 1 問のパスは、記号を見たことにして紹介を終えるだけ（S は下げない。同じ紹介をくり返さない）
   function giveUp() {
+    const it = introOf();
+    if (it && auto.cur && auto.cur[0] === Number(it.digits) && auto.cur[1] === it.target) {
+      if (!auto.seen.includes(it.key)) auto.seen.push(it.key);
+      auto.seen = SEEN_IDS.filter((id) => auto.seen.includes(id));
+      auto.intro = 0;
+      push(); saveAuto();
+      return;
+    }
     auto.S = Math.max(1, auto.S - 1); auto.streak = 0;
     push(); saveAuto();
   }

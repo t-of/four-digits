@@ -635,6 +635,17 @@ test('おまかせ: S3 に初めて上がると次は紹介の問題。解くと
   play(A, 3); play(A, 3);
   assert.equal(A.state.S, 3); assert.equal(A.state.intro, 0);
 });
+test('おまかせ: 紹介の問題をパスすると、記号を見たことにして紹介を終える（S は下がらず、同じ紹介をくり返さない）', () => {
+  const { A, store } = realAuto(2);
+  play(A, 3); play(A, 3);
+  assert.equal(A.state.intro, 3);
+  A.state.cur = [2314, 70];
+  A.giveUp();
+  assert.equal(A.state.S, 3); assert.equal(A.state.intro, 0);
+  assert.ok(A.state.seen.includes('par'));
+  assert.equal(store.auto.intro, undefined);
+  assert.notDeepEqual(A.pick(), [2314, 70]);
+});
 test('おまかせ: 引き継いだ人（seen 済み）が上がっても紹介は出ない。まだの記号なら出る', () => {
   const a = mkAuto(1, { v: 1, L: 1, streak: 0, recent: [], cur: null }).A;   // S2、seen は ops だけ
   a.state.S = 2; play(a, 3); play(a, 3);

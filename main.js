@@ -708,7 +708,7 @@ let mode = 'free';   // 'free' | 'auto' | 'daily'
 let target = 1, toks = [], cur = 0, solved = false, popAt = -1;
 let tut = 0;         // はじめの何問目の最中か（1 は + キーを光らせる。カーソルは 20|27 / 14|46 に置く。0 は通常）
 let parOn = true;       // 目標の下の ○ を出すか（はじめの 1 問と、2 問目の「もっと短く」までは出さない）
-let intro = null;       // 紹介の 1 問の最中なら INTRO の 1 件（最初の式を入れて新しいキーを光らせる）
+let intro = null;       // 紹介の 1 問の最中なら INTRO の 1 件（数字だけから始め、新しいキーを光らせる）
 let locked = null;   // 「もっと短く」で戻ったときの式。同じ式のままでは解けた扱いにしない
 let timers = [];
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
@@ -726,7 +726,7 @@ function openPuzzle(t, md = 'free') {
   parOn = !tut;
   intro = md === 'auto' && !tut ? A.introOf() : null;
   if (intro && !(Number(intro.digits) === Number(digits) && intro.target === t)) intro = null;
-  toks = [...(intro ? intro.start : digits)]; cur = intro ? intro.cursor : tut ? 2 : 1; popAt = -1;
+  toks = [...digits]; cur = tut ? 2 : 1; popAt = -1;   // 紹介の 1 問も数字だけから始める（新しいキーは光らせるだけ）
   solved = false; locked = null;
   $('p-coin-plus').classList.remove('show');
   $('key-plus').classList.toggle('hint', tut === 1);
@@ -738,7 +738,7 @@ function openPuzzle(t, md = 'free') {
   $('puzzle-tag').innerHTML = md === 'daily' ? L('今日の 1 問', 'Daily puzzle')
     : md === 'auto' ? L('おまかせ', 'Auto') : `${L('フリー', 'Free')} <em>${digits}</em>`;
   passReset();
-  $('giveup').hidden = md !== 'auto' || !!tut || !!intro;
+  $('giveup').hidden = md !== 'auto' || !!tut;
   $('expr').classList.remove('won', 'reveal');
   $('expr').setAttribute('aria-label', L('式', 'Expression'));
   showMine();
