@@ -845,6 +845,7 @@ function nextOpen() {
 }
 
 let lastShare = '';
+let lastStars = 0;   // 共有の画像に描く星（答えの式は共有しない）
 let adDue = false;   // この結果を離れるときに全画面広告を出す回か（rewards.js が数える）
 function leaveResult() {
   if (!adDue) return;
@@ -894,7 +895,10 @@ function finish(k) {
   if (total) $('p-coin-n').textContent = coins.n - total;
   const rms = $('r-ms');
   rms.innerHTML = mdue.map((x) => `<span class="result__ms" aria-label="${x.kind === 'l' ? `Lv ${x.n} ★3 ${M.LV_NEED}` : `★3 ${x.n}`}">${x.kind === 'l' ? `<i>Lv${x.n} ★3</i><b>${M.LV_NEED}</b>` : `<i>★3</i><b>${x.n}</b>`}</span>`).join('');
-  $('r-share').hidden = mode !== 'daily';
+  $('r-share').hidden = false;
+  lastStars = got;
+  lastShare = L(`SHORT MATH\n${digits} で ${target} を作れる？\n${starStr(got)} 記号 ${k} 個で作れた`,
+    `SHORT MATH\nCan you make ${target} from ${digits}?\n${starStr(got)} I did it with ${symN(k)}`);
   $('r-daily').hidden = mode !== 'daily';
   const next = $('r-next');
   if (mode === 'auto') {
@@ -908,8 +912,9 @@ function finish(k) {
     const streak = dailyStreak();
     $('r-daily').textContent = `${streakName(streak)} ・ ${nextIn()}`;
     const [, mo, da] = dailyDate.split('-');
-    lastShare = L(`SHORT MATH 今日の1問 ${Number(mo)}/${Number(da)}\n${starStr(bestStars)} 記号 ${k} 個${streak > 1 ? `（${streak} 日連続）` : ''}`,
-      `SHORT MATH Daily puzzle ${dayName(mo, da)}\n${starStr(bestStars)} ${symN(k)}${streak > 1 ? ` (${streakName(streak)})` : ''}`);
+    lastStars = bestStars;
+    lastShare = L(`SHORT MATH 今日の1問 ${Number(mo)}/${Number(da)}\n${digits} で ${target} を作れる？\n${starStr(bestStars)} 記号 ${k} 個${streak > 1 ? `（${streak} 日連続）` : ''}`,
+      `SHORT MATH Daily puzzle ${dayName(mo, da)}\nCan you make ${target} from ${digits}?\n${starStr(bestStars)} ${symN(k)}${streak > 1 ? ` (${streakName(streak)})` : ''}`);
     next.textContent = L('おまかせで続ける', 'Continue in Auto');
   } else {
     const nt = nextOpen();
@@ -1140,7 +1145,57 @@ $('r-retry').addEventListener('click', () => {
   $('expr').classList.remove('won');
   update(true);
 });
-$('r-share').addEventListener('click', () => { WebAppKit.share({ text: lastShare }); });
+$('r-share').addEventListener('click', () => { shareCard(lastShare, lastStars); });
+$('puzzle-share').addEventListener('click', () => {
+  if (solved) { shareCard(lastShare, lastStars); return; }
+  shareCard(L(`SHORT MATH\n${digits} で ${target} を作れる？`, `SHORT MATH\nCan you make ${target} from ${digits}?`), 0);
+});
+
+// ---------- 問題の共有: 目標と 4 つの数字を描いた画像＋文（答えの式は入れない） ----------
+const SHARE_URL = 'https://t-of.github.io/four-digits/';
+async function cardBlob(stars) {
+  const W = 1200, H = 675;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const c = cv.getContext('2d');
+  await Promise.all(['800 200px Jost', '600 40px Jost'].map((f) => document.fonts.load(f).catch(() => null)));
+  const g = c.createRadialGradient(W / 2, -80, 40, W / 2, 0, W * 0.75);
+  g.addColorStop(0, '#182032'); g.addColorStop(1, '#0d1017');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  // 目標（金）
+  c.fillStyle = '#f4c25b';
+  c.font = '800 150px Jost, system-ui, sans-serif';
+  c.fillText(String(target), W / 2, 230);
+  c.fillRect(W / 2 - 60, 268, 120, 3);
+  // 4 つの数字（白）。記号を入れる余地として間をあける（点は掛け算に見えるので描かない）
+  c.font = '700 170px Jost, system-ui, sans-serif';
+  c.fillStyle = '#edf0f5';
+  const step = 170, x0 = W / 2 - step * 1.5;
+  [...digits].forEach((d, i) => c.fillText(d, x0 + step * i, 470));
+  // 解いたあとなら星
+  if (stars) {
+    c.font = '48px system-ui, sans-serif';
+    c.fillStyle = '#f4c25b';
+    c.fillText(starStr(stars), W / 2, 575);
+  }
+  c.font = '600 34px Jost, system-ui, sans-serif';
+  c.fillStyle = '#98a1b3';
+  c.fillText('SHORT MATH', W / 2, H - 36);
+  return new Promise((res, rej) => cv.toBlob((b) => (b ? res(b) : rej(new Error('toBlob'))), 'image/png'));
+}
+async function shareCard(text, stars) {
+  let files = null;
+  try {
+    const file = new File([await cardBlob(stars)], `short-math-${digits}-${target}.png`, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) files = [file];
+  } catch { /* 画像が作れなければ文だけ */ }
+  if (files) {
+    try { await navigator.share({ files, text: `${text}\n${SHARE_URL}` }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  WebAppKit.share({ text });
+}
 
 // =====================================================================
 // フリー（4 桁を選ぶ）: four-digits.recent = { v: 1, list: ["2027", …] }
